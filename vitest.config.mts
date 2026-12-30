@@ -7,6 +7,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.ts'],
-    include: ['tests/int/**/*.int.spec.ts'],
+    include: ['tests/int/**/*.int.spec.{ts,tsx}'],
+    // next-intl imports `next/navigation` without an extension, which Node's ESM resolver rejects.
+    server: { deps: { inline: ['next-intl'] } },
   },
 })
