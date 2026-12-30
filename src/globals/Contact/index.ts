@@ -1,6 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { authenticated } from '../../access/authenticated'
+import { revalidateGlobal } from '../../hooks/revalidateGlobal'
 
 export const Contact: GlobalConfig = {
   slug: 'contact',
@@ -105,4 +106,7 @@ export const Contact: GlobalConfig = {
       },
     },
   ],
+  hooks: {
+    afterChange: [revalidateGlobal],
+  },
 }

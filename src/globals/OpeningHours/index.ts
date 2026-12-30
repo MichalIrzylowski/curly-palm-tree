@@ -1,6 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { authenticated } from '../../access/authenticated'
+import { revalidateGlobal } from '../../hooks/revalidateGlobal'
 
 export const OpeningHours: GlobalConfig = {
   slug: 'opening-hours',
@@ -70,4 +71,7 @@ export const OpeningHours: GlobalConfig = {
       ],
     },
   ],
+  hooks: {
+    afterChange: [revalidateGlobal],
+  },
 }
