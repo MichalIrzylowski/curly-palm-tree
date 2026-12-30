@@ -1,0 +1,14 @@
+{
+  "threshold": 3,
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/.next/**",
+    "**/report/**",
+    "**/src/migrations/**",
+    "**/src/payload-types.ts",
+    "**/pnpm-lock.yaml"
+  ],
+  "reporters": ["console", "html"],
+  "output": "report"
+}
