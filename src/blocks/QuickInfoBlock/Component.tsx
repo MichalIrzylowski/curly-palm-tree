@@ -1,19 +1,23 @@
 import React from 'react'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 
 import { formatAddress } from '@/utilities/formatAddress'
+import type { Locale } from '@/i18n/locales'
 import { QuickInfoToday, type QuickInfoEntry } from './QuickInfoToday.client'
 
 type DayKey = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday'
 
 export const QuickInfoBlockComponent: React.FC = async () => {
-  const payload = await getPayload({ config: configPromise })
+  const [payload, locale] = await Promise.all([
+    getPayload({ config: configPromise }),
+    getLocale() as Promise<Locale>,
+  ])
 
   const [openingHours, contact, t] = await Promise.all([
-    payload.findGlobal({ slug: 'opening-hours' }),
-    payload.findGlobal({ slug: 'contact' }),
+    payload.findGlobal({ slug: 'opening-hours', locale }),
+    payload.findGlobal({ slug: 'contact', locale }),
     getTranslations('OpeningHours'),
   ])
 

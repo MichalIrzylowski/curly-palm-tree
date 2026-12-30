@@ -2,7 +2,7 @@ import React from 'react'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { Phone } from 'lucide-react'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 
 import type { HeroBlock as HeroBlockProps } from '@/payload-types'
 import { Media } from '@/components/Media'
@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { CMSLink } from '@/components/Link'
 import { TrustSignals } from '@/components/TrustSignals'
+import type { Locale } from '@/i18n/locales'
 
 export const HeroBlockComponent: React.FC<HeroBlockProps> = async ({
   heading,
@@ -18,11 +19,12 @@ export const HeroBlockComponent: React.FC<HeroBlockProps> = async ({
   media,
   trustSignals,
 }) => {
-  const [payload, t] = await Promise.all([
+  const [payload, t, locale] = await Promise.all([
     getPayload({ config: configPromise }),
     getTranslations('Hero'),
+    getLocale() as Promise<Locale>,
   ])
-  const contact = await payload.findGlobal({ slug: 'contact' })
+  const contact = await payload.findGlobal({ slug: 'contact', locale })
   const primaryPhone = contact?.phones?.[0]
   const city = contact?.city
 

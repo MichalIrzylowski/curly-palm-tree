@@ -2,7 +2,7 @@ import React from 'react'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { MapPin, Navigation, Phone, Mail } from 'lucide-react'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 
 import { SectionWrapper } from '@/components/SectionWrapper'
 import { Button } from '@/components/ui/button'
@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import RichText from '@/components/RichText'
 import { formatAddress } from '@/utilities/formatAddress'
+import type { Locale } from '@/i18n/locales'
 
 // the smaller the closer
 const BBOX_DELTA = 0.005
@@ -43,13 +44,14 @@ const InfoRow: React.FC<InfoRowProps> = ({ icon, label, children }) => (
  *
  */
 export const MapBlockComponent: React.FC = async () => {
-  const [payload, t] = await Promise.all([
+  const [payload, t, locale] = await Promise.all([
     getPayload({ config: configPromise }),
     getTranslations('Map'),
+    getLocale() as Promise<Locale>,
   ])
   const [contact, siteSettings] = await Promise.all([
-    payload.findGlobal({ slug: 'contact' }),
-    payload.findGlobal({ slug: 'site-settings' }),
+    payload.findGlobal({ slug: 'contact', locale }),
+    payload.findGlobal({ slug: 'site-settings', locale }),
   ])
 
   const { lat, lng, directionsNotes, phones, email } = contact
