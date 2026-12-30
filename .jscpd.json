@@ -1,0 +1,6 @@
+{
+  "threshold": 3,
+  "ignore": ["**/node_modules/**", "**/dist/**"],
+  "reporters": ["console", "html"],
+  "output": "report"
+}
