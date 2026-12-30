@@ -12,7 +12,13 @@ const redirects = async () => {
     source: '/:path((?!ie-incompatible.html$).*)', // all pages except the incompatibility page
   }
 
-  const redirects = [internetExplorerRedirect]
+  // The home page is served at the locale root; `/home` would duplicate it.
+  const homeRedirects = [
+    { source: '/:locale(pl|en)/home', destination: '/:locale', permanent: true },
+    { source: '/home', destination: '/pl', permanent: true },
+  ]
+
+  const redirects = [internetExplorerRedirect, ...homeRedirects]
 
   return redirects
 }
