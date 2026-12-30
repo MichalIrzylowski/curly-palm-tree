@@ -13,8 +13,46 @@ import { Link } from '@/i18n/navigation'
 import { CMSLink } from '@/components/Link'
 import { SectionWrapper } from '@/components/SectionWrapper'
 import { SectionHeading } from '@/components/SectionHeading'
+import { resolveLinkHref } from '@/utilities/resolveLinkHref'
+import { cn } from '@/utilities/ui'
 import { ServiceIcon } from '@/components/ServiceIcon'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+
+/** Interactive styling and the "learn more" label only apply when the card is wrapped in a link. */
+const ServiceCard: React.FC<{ service: Service; learnMoreLabel?: string }> = ({
+  service,
+  learnMoreLabel,
+}) => (
+  <Card
+    className={cn(
+      'h-full rounded-xl border-border/60',
+      learnMoreLabel &&
+        'transition-all duration-200 hover:-translate-y-0.5 hover:border-secondary/40 hover:shadow-lg',
+    )}
+  >
+    <CardHeader className="pb-3">
+      <div className="mb-3 flex size-11 items-center justify-center rounded-lg bg-primary/8 text-primary transition-colors duration-200 group-hover:bg-secondary/15 group-hover:text-secondary">
+        <ServiceIcon name={service.icon ?? ''} />
+      </div>
+      <CardTitle className="text-base font-semibold leading-snug transition-colors duration-200 group-hover:text-secondary">
+        {service.name}
+      </CardTitle>
+    </CardHeader>
+    <CardContent className="flex flex-col gap-4">
+      {service.summary && (
+        <CardDescription className="line-clamp-3 text-sm leading-relaxed">
+          {service.summary}
+        </CardDescription>
+      )}
+      {learnMoreLabel && (
+        <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground/50 transition-colors duration-200 group-hover:text-secondary">
+          {learnMoreLabel}
+          <ChevronRight className="size-3" />
+        </span>
+      )}
+    </CardContent>
+  </Card>
+)
 
 export const ServicesHighlightsBlockComponent: React.FC<ServicesHighlightsBlockProps> = async ({
   heading,
@@ -34,6 +72,8 @@ export const ServicesHighlightsBlockComponent: React.FC<ServicesHighlightsBlockP
     }),
   )
 
+  const servicesHref = valLink ? resolveLinkHref(valLink) : null
+
   return (
     <SectionWrapper className="bg-muted/40">
       <SectionHeading
@@ -52,31 +92,15 @@ export const ServicesHighlightsBlockComponent: React.FC<ServicesHighlightsBlockP
       </SectionHeading>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {resolvedServices.map((service) => (
-          <Link key={service.id} href={`/services#service-${service.id}`} className="group">
-            <Card className="h-full rounded-xl border-border/60 transition-all duration-200 hover:-translate-y-0.5 hover:border-secondary/40 hover:shadow-lg">
-              <CardHeader className="pb-3">
-                <div className="mb-3 flex size-11 items-center justify-center rounded-lg bg-primary/8 text-primary transition-colors duration-200 group-hover:bg-secondary/15 group-hover:text-secondary">
-                  <ServiceIcon name={service.icon ?? ''} />
-                </div>
-                <CardTitle className="text-base font-semibold leading-snug transition-colors duration-200 group-hover:text-secondary">
-                  {service.name}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="flex flex-col gap-4">
-                {service.summary && (
-                  <CardDescription className="line-clamp-3 text-sm leading-relaxed">
-                    {service.summary}
-                  </CardDescription>
-                )}
-                <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground/50 transition-colors duration-200 group-hover:text-secondary">
-                  {t('learnMore')}
-                  <ChevronRight className="size-3" />
-                </span>
-              </CardContent>
-            </Card>
-          </Link>
-        ))}
+        {resolvedServices.map((service) =>
+          servicesHref ? (
+            <Link key={service.id} href={`${servicesHref}#service-${service.id}`} className="group">
+              <ServiceCard service={service} learnMoreLabel={t('learnMore')} />
+            </Link>
+          ) : (
+            <ServiceCard key={service.id} service={service} />
+          ),
+        )}
       </div>
     </SectionWrapper>
   )
