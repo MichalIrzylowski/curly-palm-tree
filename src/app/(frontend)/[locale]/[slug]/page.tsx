@@ -4,6 +4,7 @@ import { PayloadRedirects } from '@/components/PayloadRedirects'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
+import { notFound } from 'next/navigation'
 import React from 'react'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { CampaignModal } from '@/components/CampaignModal'
@@ -12,7 +13,7 @@ import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { getPageBySlug } from '@/loaders/getPageBySlug'
 import { setRequestLocale } from 'next-intl/server'
 import { routing } from '@/i18n/routing'
-import type { Locale } from '@/i18n/locales'
+import { isValidLocale, type Locale } from '@/i18n/locales'
 import { buildHreflangAlternates } from '@/utilities/buildHreflangAlternates'
 import { resolveCampaignHref } from '@/utilities/resolveCampaignHref'
 
@@ -43,6 +44,15 @@ export async function generateStaticParams() {
   return params
 }
 
+/**
+ * File-like URLs (`/foo.png`) skip the middleware and land here with the file
+ * name as the locale. The layout's own check does not stop the page from
+ * rendering in parallel, and an unknown locale makes the database query throw.
+ */
+const assertLocale = (locale: string) => {
+  if (!isValidLocale(locale)) notFound()
+}
+
 type Args = {
   params: Promise<{
     locale: Locale
@@ -51,8 +61,10 @@ type Args = {
 }
 
 export default async function Page({ params: paramsPromise }: Args) {
-  const { isEnabled: draft } = await draftMode()
   const { locale, slug = 'home' } = await paramsPromise
+  assertLocale(locale)
+
+  const { isEnabled: draft } = await draftMode()
 
   setRequestLocale(locale)
 
@@ -102,6 +114,8 @@ export default async function Page({ params: paramsPromise }: Args) {
 
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
   const { locale, slug = 'home' } = await paramsPromise
+  assertLocale(locale)
+
   // Decode to support slugs with special characters
   const decodedSlug = decodeURIComponent(slug)
   const page = await getPageBySlug(decodedSlug, locale)
