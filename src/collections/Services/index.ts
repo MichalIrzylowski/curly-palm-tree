@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { anyone } from '../../access/anyone'
 import { authenticated } from '../../access/authenticated'
+import { revalidateCollection, revalidateCollectionDelete } from '../../hooks/revalidateCollection'
 
 export const Services: CollectionConfig = {
   slug: 'services',
@@ -104,4 +105,8 @@ export const Services: CollectionConfig = {
       ],
     },
   ],
+  hooks: {
+    afterChange: [revalidateCollection],
+    afterDelete: [revalidateCollectionDelete],
+  },
 }

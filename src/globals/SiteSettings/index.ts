@@ -1,6 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { authenticated } from '../../access/authenticated'
+import { revalidateGlobal } from '../../hooks/revalidateGlobal'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
@@ -31,4 +32,7 @@ export const SiteSettings: GlobalConfig = {
       },
     },
   ],
+  hooks: {
+    afterChange: [revalidateGlobal],
+  },
 }
