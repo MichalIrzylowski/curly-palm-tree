@@ -82,5 +82,12 @@
   "Campaign": {
     "close": "Close",
     "visit": "Visit site"
+  },
+  "LlmsTxt": {
+    "contact": "Contact",
+    "services": "Services",
+    "team": "Team",
+    "pages": "Pages",
+    "englishPages": "Pages in English"
   }
 }
